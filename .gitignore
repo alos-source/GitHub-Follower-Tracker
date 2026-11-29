@@ -151,5 +151,8 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
-# User data from runtime
-github_tracker_data.json
+# User data & local backups from runtime
+github_tracker_data.json*
+
+# IDE settings
+.vscode/

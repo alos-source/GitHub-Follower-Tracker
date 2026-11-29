@@ -1,65 +1,63 @@
 # GitHub Follower Tracker
 
-The GitHub Follower Tracker is a Python tool designed to help you gain insights into your GitHub community. By leveraging the power of the GitHub API, this program enables you to analyze your followers and determine which users are not reciprocating your follow.
+The **GitHub Follower Tracker** is a Python desktop application for analyzing your GitHub network. It retrieves your followers and following lists, highlights new connections, identifies accounts not following you back, and lets you inspect detailed public profile stats and a computed **Community Score**.
 
-With just a few simple steps, you can input your GitHub username and initiate the analysis. The program will retrieve your followers and following data, comparing the two to identify users who are not following you back. This information can be valuable for understanding your network and making informed decisions about your GitHub interactions.
+## Features
 
-By providing a clear and intuitive user interface, the GitHub Follower Analyzer makes it easy to navigate through the results. The program displays the list of users who are not following you back, giving you a comprehensive overview of your GitHub relationships.
-
-Whether you want to build stronger connections, reassess your interactions, or simply gain a better understanding of your GitHub presence, the GitHub Follower Analyzer is a valuable tool for anyone looking to optimize their GitHub experience.
+- **Collapsible Win11-style navigation** with dedicated views for **Followers**, **Following**, and **Not Following Back**
+- **Non-blocking network fetches** with live progress feedback and cancellation support
+- **Local offline cache** with instant filtering, sortable columns, and new-user highlighting
+- **User detail panel** showing location, public repos, public gists, followers, following, account creation date, site admin status, and a computed **Community Score**
+- **Quick browser access**: double-click any user (or click **Open on GitHub**) to open their profile in your browser
+- **Traceable diagnostics**: status bar with clickable copy-to-clipboard build/version info and an **About & Info** dialog with shortcuts to data and log folders
 
 ## Prerequisites
 
-Before running the program, make sure you have the following installed:
+- **Python 3.10+** (with Tkinter support)
+- **[uv](https://docs.astral.sh/uv/)** for dependency and environment management
 
-- Python 3: The code is written in Python 3, so ensure you have Python 3 installed on your system.
+## Installation & Running
 
-## Installation
-
-1. Clone the repository or download the code files.
-2. Install the required Python packages by running the following command:
+1. Clone this repository.
+2. Sync the project environment with `uv`:
+   ```powershell
+   uv sync
    ```
-   pip install requests
+3. Launch the application:
+   ```powershell
+   uv run github-follower-tracker
    ```
-3. Run the program using the following command:
-   ```
-   python tracker.py
-   ```
+   *(Or via the backward-compatible launcher: `uv run tracker.py`)*
 
 ## Usage
 
-1. Enter your GitHub username in the provided text field.
-2. Click the "Find Users" button to initiate the search.
-3. The program will retrieve your followers and the following data from GitHub.
-4. The results will be displayed in the text box, showing the users who are not following you back.
+1. Enter a GitHub username in the top input bar and press **Enter**, or click **Refresh View** / **Refresh All**.
+2. Switch between **Followers**, **Following**, and **Not Following Back** in the left navigation rail (uses cached data offline until you refresh).
+3. Use the **Filter** field to search usernames or click column headers to sort.
+4. Click a user row to view cached details in the bottom panel, and click **Fetch / Refresh Details** to load fresh profile stats from GitHub.
+5. Double-click any user row (or click **Open on GitHub**) to open their GitHub profile in your default browser.
+6. Click the build metadata in the bottom-right status bar to copy diagnostic info to your clipboard, or open **About & Info** to inspect storage/log paths.
 
-## Dependencies
+## Data Storage & Logs
 
-The program relies on the following Python packages:
+- Application data is stored atomically in `%LocalAppData%\GitHubFollowerTracker\github_tracker_data.json` on Windows (or `~/.local/share/GitHubFollowerTracker/` on Linux/macOS).
+- If a legacy `github_tracker_data.json` exists in the project directory, it is automatically copied on first launch without deleting the original file.
+- Rotating log files are written to `%LocalAppData%\GitHubFollowerTracker\logs\tracker.log`.
 
-- `requests`: Used to send HTTP requests to the GitHub API and retrieve follower and following data.
+## Development & Testing
+
+Run the test suite and linter via `uv`:
+
+```powershell
+uv run pytest
+uv run ruff check .
+```
 
 ## Limitations
 
-- The program relies on the GitHub API to retrieve follower and following data. Ensure you have a stable internet connection and your GitHub API rate limit is not exceeded.
-- Large numbers of followers or following may result in longer response times.
-- The program currently displays the results within the GUI. If you want to export the results to a file or perform additional actions, you may need to modify the code accordingly.
+- Uses the public GitHub REST API (60 requests/hour for unauthenticated requests).
+- Only public user information is available.
 
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-The program is built using the following libraries:
-
-- [Tkinter](https://docs.python.org/3/library/tkinter.html): Python's standard GUI package.
-- [requests](https://pypi.org/project/requests/): A Python library for making HTTP requests.
-
-## Contributing
-
-Contributions to the project are welcome! If you encounter any issues or have suggestions for improvements, please open an issue or submit a pull request.
-
----
-
-Feel free to update and customize the README file according to your project's specific details and requirements.
