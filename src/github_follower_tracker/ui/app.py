@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ctypes
 import logging
 import sys
@@ -10,6 +11,7 @@ import tkinter as tk
 import webbrowser
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 from tkinter import font as tkfont
 from tkinter import messagebox, ttk
 from typing import Any, Literal
@@ -1119,13 +1121,31 @@ class FollowerTrackerApp:
         self._root.destroy()
 
 
-def main() -> None:
-    """Application entry point."""
-    enable_windows_high_dpi()
+def main(argv: list[str] | None = None) -> None:
+    """Application entry point.
+
+    :param argv: Optional CLI argument list (defaults to ``sys.argv[1:]``).
+    """
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--print-build-info", action="store_true")
+    parser.add_argument("--build-info-out", type=Path, default=None)
+    args, _unknown = parser.parse_known_args(argv)
+
     storage = StorageRepository()
     log_dir = get_log_dir(storage.data_dir)
     configure_logging(log_dir)
 
+    if args.print_build_info or args.build_info_out is not None:
+        info_text = get_system_info_text(storage.data_dir, log_dir)
+        if args.build_info_out is not None:
+            args.build_info_out.parent.mkdir(parents=True, exist_ok=True)
+            args.build_info_out.write_text(info_text + "\n", encoding="utf-8")
+        if args.print_build_info and sys.stdout is not None:
+            sys.stdout.write(info_text + "\n")
+            sys.stdout.flush()
+        return
+
+    enable_windows_high_dpi()
     client = GitHubClient()
     root = tk.Tk()
     FollowerTrackerApp(root=root, storage=storage, client=client)

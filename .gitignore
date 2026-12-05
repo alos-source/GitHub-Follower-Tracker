@@ -31,6 +31,8 @@ MANIFEST
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+!packaging/app.manifest
+!GitHubFollowerTracker.spec
 
 # Installer logs
 pip-log.txt
@@ -150,6 +152,9 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# Generated build metadata
+src/github_follower_tracker/_build_info.py
 
 # User data & local backups from runtime
 github_tracker_data.json*

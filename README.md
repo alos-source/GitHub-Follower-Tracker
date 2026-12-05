@@ -53,6 +53,15 @@ uv run pytest
 uv run ruff check .
 ```
 
+## Building a Standalone Windows Executable
+
+Install the `build` dependency group and run the build script (which injects Git/build metadata into `_build_info.py`, embeds the Windows 11 `PerMonitorV2` manifest, and smoke-tests `dist\GitHubFollowerTracker.exe`):
+
+```powershell
+uv sync --group build
+.\scripts\build.ps1 -Clean
+```
+
 ## Limitations
 
 - Uses the public GitHub REST API (60 requests/hour for unauthenticated requests).

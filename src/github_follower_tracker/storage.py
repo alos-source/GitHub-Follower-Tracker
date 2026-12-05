@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import shutil
+import sys
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -52,6 +53,20 @@ def get_log_dir(data_dir: Path | None = None) -> Path:
     return log_dir
 
 
+def _default_legacy_search_dirs() -> list[Path]:
+    """Return candidate directories for one-time legacy data file migration.
+
+    Handles both unfrozen source runs and frozen PyInstaller executables safely.
+
+    :return: Ordered list of directories to inspect for a legacy data file.
+    """
+    if getattr(sys, "frozen", False):
+        app_dir = Path(sys.executable).resolve().parent
+    else:
+        app_dir = Path(__file__).resolve().parents[2]
+    return [Path.cwd(), app_dir]
+
+
 class StorageRepository:
     """Thread-safe JSON repository with legacy migration and atomic writes."""
 
@@ -71,7 +86,7 @@ class StorageRepository:
         self._legacy_search_dirs = (
             legacy_search_dirs
             if legacy_search_dirs is not None
-            else [Path.cwd(), Path(__file__).resolve().parents[2]]
+            else _default_legacy_search_dirs()
         )
         self._lock = threading.RLock()
 

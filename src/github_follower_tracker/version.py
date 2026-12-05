@@ -1,39 +1,57 @@
-"""Version, build metadata, and system information helpers."""
+"""Version, build metadata, and system information helpers.
+
+Reads build-time injected metadata from ``_build_info.py`` when available and
+falls back cleanly to package metadata and ``dev``/``local`` markers during
+unbuilt local runs.
+"""
 
 from __future__ import annotations
 
 import platform
-import subprocess
 import sys
-from functools import lru_cache
+from importlib import metadata as importlib_metadata
 from pathlib import Path
 
 APP_NAME = "GitHub Follower Tracker"
 APP_SLUG = "GitHubFollowerTracker"
-APP_VERSION = "1.0.0"
-BUILD_NUMBER = "2026.11.29.1"
+PACKAGE_DIST_NAME = "github-follower-tracker"
 
 
-@lru_cache(maxsize=1)
-def get_git_commit_hash() -> str:
-    """Resolve the short Git commit hash for the current workspace.
+def _resolve_fallback_version() -> str:
+    """Resolve the package version from installed metadata when unbuilt.
 
-    :return: Short commit hash or ``"unknown"`` if Git metadata is unavailable.
+    :return: Installed package version string or ``"0.0.0-dev"``.
     """
-    repo_root = Path(__file__).resolve().parents[2]
     try:
-        result = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=repo_root,
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=True,
-        )
-        commit = result.stdout.strip()
-        return commit if commit else "unknown"
-    except (OSError, subprocess.SubprocessError):
-        return "unknown"
+        return importlib_metadata.version(PACKAGE_DIST_NAME)
+    except importlib_metadata.PackageNotFoundError:
+        return "0.0.0-dev"
+
+
+try:
+    from github_follower_tracker import _build_info  # type: ignore[attr-defined]
+
+    APP_VERSION: str = str(_build_info.VERSION)
+    BUILD_NUMBER: str = str(_build_info.BUILD_NUMBER)
+    GIT_COMMIT: str = str(_build_info.GIT_COMMIT)
+    IS_DIRTY: bool = bool(_build_info.IS_DIRTY)
+    GIT_COMMIT_DISPLAY: str = str(_build_info.GIT_COMMIT_DISPLAY)
+    BUILD_TIMESTAMP_UTC: str = str(_build_info.BUILD_TIMESTAMP_UTC)
+except ImportError:
+    APP_VERSION = _resolve_fallback_version()
+    BUILD_NUMBER = "local"
+    GIT_COMMIT = "dev"
+    IS_DIRTY = False
+    GIT_COMMIT_DISPLAY = "dev"
+    BUILD_TIMESTAMP_UTC = "local"
+
+
+def get_git_commit_hash() -> str:
+    """Return the build-time Git commit display string (including ``-dirty`` if applicable).
+
+    :return: Short Git commit hash (e.g. ``"fd6276a"`` or ``"fd6276a-dirty"``) or ``"dev"``.
+    """
+    return GIT_COMMIT_DISPLAY
 
 
 def get_build_label() -> str:
@@ -41,7 +59,7 @@ def get_build_label() -> str:
 
     :return: Formatted string containing version, build number, and commit hash.
     """
-    return f"v{APP_VERSION} • Build {BUILD_NUMBER} • {get_git_commit_hash()}"
+    return f"v{APP_VERSION} • Build {BUILD_NUMBER} • {GIT_COMMIT_DISPLAY}"
 
 
 def get_system_info_text(data_dir: Path, log_dir: Path) -> str:
@@ -56,7 +74,8 @@ def get_system_info_text(data_dir: Path, log_dir: Path) -> str:
             f"Application: {APP_NAME}",
             f"Version: {APP_VERSION}",
             f"Build: {BUILD_NUMBER}",
-            f"Commit: {get_git_commit_hash()}",
+            f"Commit: {GIT_COMMIT_DISPLAY}",
+            f"Built (UTC): {BUILD_TIMESTAMP_UTC}",
             f"Python: {sys.version.split()[0]} ({platform.python_implementation()})",
             f"OS: {platform.platform()}",
             f"Data Directory: {data_dir}",
